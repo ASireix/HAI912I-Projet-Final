@@ -1,0 +1,41 @@
+name: Qualité Flutter
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter - format, analyse et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Détecter le projet Flutter
+        id: app
+        run: |
+          if test -f app/pubspec.yaml; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Projet Flutter attendu dans app/. Aucun contrôle Flutter exécuté."
+          fi
+      - name: Installer Flutter
+        if: steps.app.outputs.ready == 'true'
+        env:
+          FLUTTER_VERSION: ${{ vars.FLUTTER_VERSION || '3.50.1' }}
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Vérifier l’application
+        if: steps.app.outputs.ready == 'true'
+        working-directory: app
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test

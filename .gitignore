@@ -1,0 +1,8 @@
+/secrets.h
+/.codex/
+/app/.dart_tool/
+/app/build/
+/app/android/local.properties
+/app/android/.gradle/
+/build/
+/docs/pilotage.md
