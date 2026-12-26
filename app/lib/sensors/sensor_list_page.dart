@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'sensor_reading.dart';
@@ -13,12 +15,17 @@ class SensorListPage extends StatefulWidget {
 }
 
 class _SensorListPageState extends State<SensorListPage> {
-  late final Future<List<SensorReading>> _sensors;
+  late Future<List<SensorReading>> _sensors;
 
   @override
   void initState() {
     super.initState();
-    _sensors = widget.repository.fetchSensors();
+    _load();
+  }
+
+  void _load() {
+    // L'erreur est affichée par le FutureBuilder.
+    _sensors = widget.repository.fetchSensors()..ignore();
   }
 
   String _formatValue(SensorReading sensor) {
@@ -26,6 +33,13 @@ class _SensorListPageState extends State<SensorListPage> {
     if (value == null) return 'Mesure indisponible';
     return '$value ${sensor.unit}'.trim();
   }
+
+  IconData _iconFor(String type) => switch (type) {
+    'temperature' => Icons.thermostat,
+    'light' => Icons.light_mode,
+    'vibration' => Icons.vibration,
+    _ => Icons.sensors,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +52,29 @@ class _SensorListPageState extends State<SensorListPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return const Center(child: Text('Impossible de lire les capteurs'));
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Impossible de lire les capteurs'),
+                  TextButton(
+                    onPressed: () => setState(_load),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              ),
+            );
           }
           final sensors = snapshot.requireData;
+          if (sensors.isEmpty) {
+            return const Center(child: Text('Aucun capteur'));
+          }
           return ListView.builder(
             itemCount: sensors.length,
             itemBuilder: (context, index) {
               final sensor = sensors[index];
               return ListTile(
+                leading: Icon(_iconFor(sensor.type)),
                 title: Text(sensor.name),
                 subtitle: Text(_formatValue(sensor)),
               );
