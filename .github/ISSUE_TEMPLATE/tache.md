@@ -12,8 +12,8 @@ assignees: ""
 ## Critères d’acceptation
 - [ ] 
 
-## Dépendances ou décisions
-<!-- Contrat API, problème réseau, autre issue, choix à faire. -->
+## Parent et dépendances
+<!-- Parent si pertinent. Préciser ce qui manque pour démarrer, ou seulement pour intégrer ou clôturer. Utiliser Bloqué par uniquement pour un blocage réel. -->
 
-## Validation
-<!-- Test sans carte, simulateur, et/ou carte réelle selon le sujet. -->
+## Validation attendue
+<!-- Donner une action reproductible, le résultat observable et la preuve à joindre. Si la carte est nécessaire, identifier l’essai séparé du responsable. -->
