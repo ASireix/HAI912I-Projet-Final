@@ -1,0 +1,28 @@
+{
+  "sensors": [
+    {
+      "id": 1,
+      "name": "temp_1",
+      "type": "temperature",
+      "unit": "C",
+      "value": 23.45,
+      "timestamp": 12000
+    },
+    {
+      "id": 2,
+      "name": "light_1",
+      "type": "light",
+      "unit": "%",
+      "value": null,
+      "timestamp": 12000
+    },
+    {
+      "id": 3,
+      "name": "vibration_1",
+      "type": "vibration",
+      "unit": "",
+      "value": 0,
+      "timestamp": 12000
+    }
+  ]
+}
