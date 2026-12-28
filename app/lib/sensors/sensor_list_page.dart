@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'sensor_detail_page.dart';
 import 'sensor_reading.dart';
 import 'sensor_repository.dart';
 
@@ -75,6 +76,11 @@ class _SensorListPageState extends State<SensorListPage> {
               final sensor = sensors[index];
               return ListTile(
                 leading: Icon(_iconFor(sensor.type)),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SensorDetailPage(sensor: sensor),
+                  ),
+                ),
                 title: Text(sensor.name),
                 subtitle: Text(_formatValue(sensor)),
               );
