@@ -1,6 +1,19 @@
 # app
 
-A new Flutter project.
+Application Flutter qui lit les capteurs de la TTGO et pilote sa LED.
+
+## Adresse de la carte
+
+L'adresse se règle dans l'application, **sans recompiler**, depuis l'écran « Adresse de la carte » (`lib/config/card_address_page.dart`).
+
+- **Vérification avant usage** (`lib/config/card_address.dart`). L'adresse saisie est refusée avec un message sous le champ si elle est vide, contient un espace, n'est pas en `http://` ou `https://`, contient un chemin (`/api/...`), une IPv4 incomplète, un nom de machine invalide ou un port hors de 1 à 65535. Sans schéma, `http://` est ajouté. Une adresse valide est réduite à `schéma://hôte[:port]`. Une saisie refusée ne remplace pas l'adresse déjà enregistrée.
+- **Conservation** (`lib/config/card_address_store.dart`). L'adresse est enregistrée sur l'appareil avec `shared_preferences` (clé `card_address`) et relue au lancement. Une valeur enregistrée illisible est ignorée, comme si aucune adresse n'était enregistrée.
+
+| Cible | Adresse |
+|---|---|
+| Carte TTGO | `http://<IP affichée sur le moniteur série>` |
+| Simulateur, application Web ou desktop | `http://localhost:8080` |
+| Simulateur, émulateur Android | `http://10.0.2.2:8080` |
 
 ## Getting Started
 
