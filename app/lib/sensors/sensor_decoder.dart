@@ -1,4 +1,4 @@
-import '../api/api_decoding_exception.dart';
+import '../api/api_exception.dart';
 import 'sensor_reading.dart';
 
 /// Décode le corps de `GET /api/sensors` (voir `api/contrat.md`).

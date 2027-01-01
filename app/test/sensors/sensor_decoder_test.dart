@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:app/api/api_decoding_exception.dart';
+import 'package:app/api/api_exception.dart';
 import 'package:app/sensors/http_sensor_repository.dart';
 import 'package:app/sensors/sensor_decoder.dart';
 import 'package:flutter_test/flutter_test.dart';

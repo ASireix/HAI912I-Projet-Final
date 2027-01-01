@@ -1,29 +1,10 @@
-import 'dart:convert';
+import '../api/api_client.dart';
 
-import 'package:http/http.dart' as http;
-
-import '../api/api_decoding_exception.dart';
-
+/// Routes capteurs de la TTGO. Les échecs sont des `ApiException`.
 class HttpSensorService {
-  const HttpSensorService(this._client, this._baseUri);
+  const HttpSensorService(this._api);
 
-  final http.Client _client;
-  final Uri _baseUri;
+  final ApiClient _api;
 
-  Future<Object?> fetchSensors() async {
-    final uri = _baseUri.resolve('/api/sensors');
-    final response = await _client.get(uri);
-    if (response.statusCode != 200) {
-      throw http.ClientException(
-        'GET /api/sensors : statut HTTP ${response.statusCode}',
-        uri,
-      );
-    }
-
-    try {
-      return jsonDecode(utf8.decode(response.bodyBytes));
-    } on FormatException catch (error) {
-      throw MalformedJsonException(error);
-    }
-  }
+  Future<Object?> fetchSensors() => _api.getJson('/api/sensors');
 }
