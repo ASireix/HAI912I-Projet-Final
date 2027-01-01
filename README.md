@@ -37,6 +37,8 @@ Pour tester le montage, tapoter le capteur. La LED passe au rouge et un visage c
 
 Erreurs : `400` (JSON invalide / champ manquant), `404` (capteur ou route inconnus).
 
+Contrat détaillé (objets, erreurs, effets, états hors application) : [`api/contrat.md`](api/contrat.md).
+
 Exemple : `curl -X POST http://<IP>/api/led -H "Content-Type: application/json" -d '{"state":"toggle"}'`
 
 ## Projet Flutter en équipe
