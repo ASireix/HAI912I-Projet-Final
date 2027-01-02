@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'retry_backoff.dart';
 import 'sensor_detail_page.dart';
 import 'sensor_reading.dart';
 import 'sensor_repository.dart';
@@ -11,6 +12,7 @@ class SensorListPage extends StatefulWidget {
     super.key,
     required this.repository,
     this.refreshPeriod = const Duration(seconds: 5),
+    this.maxRetryDelay = const Duration(seconds: 30),
     this.now = DateTime.now,
     this.actions = const [],
   });
@@ -19,6 +21,10 @@ class SensorListPage extends StatefulWidget {
 
   /// La carte mesure toutes les 2 s : 5 s limite la charge sur l'ESP32.
   final Duration refreshPeriod;
+
+  /// Plafond de l'attente entre deux tentatives quand les échecs se suivent
+  /// (voir [RetryBackoff]).
+  final Duration maxRetryDelay;
   final DateTime Function() now;
 
   /// Boutons ajoutés à droite de « Rafraîchir » dans la barre de titre.
@@ -33,27 +39,42 @@ class _SensorListPageState extends State<SensorListPage> {
   DateTime? _updatedAt;
   bool _loading = false;
   bool _failed = false;
-  late final Timer _timer;
+  late final RetryBackoff _backoff = RetryBackoff(
+    normal: widget.refreshPeriod,
+    max: widget.maxRetryDelay,
+  );
+  Timer? _timer;
+
+  /// Attente avant la prochaine tentative automatique, affichée après un
+  /// échec.
+  Duration? _retryIn;
 
   @override
   void initState() {
     super.initState();
     _refresh();
-    _timer = Timer.periodic(widget.refreshPeriod, (_) => _refresh());
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
+  /// Lit les capteurs, puis programme la lecture suivante.
+  ///
+  /// Une seule minuterie à la fois : la suivante n'est programmée qu'une
+  /// fois la lecture terminée, après un délai qui s'allonge quand les échecs
+  /// se suivent. Un appui sur « Rafraîchir » ou « Réessayer » lit tout de
+  /// suite et remplace la lecture programmée.
   Future<void> _refresh() async {
     if (_loading) return;
+    _timer?.cancel();
     setState(() => _loading = true);
     try {
       final sensors = await widget.repository.fetchSensors();
       if (!mounted) return;
+      _backoff.recordSuccess();
       setState(() {
         _sensors = sensors;
         _updatedAt = widget.now();
@@ -61,13 +82,22 @@ class _SensorListPageState extends State<SensorListPage> {
       });
     } catch (_) {
       if (!mounted) return;
+      _backoff.recordFailure();
       setState(() => _failed = true);
     } finally {
       if (mounted) {
-        setState(() => _loading = false);
+        final delay = _backoff.nextDelay;
+        _timer = Timer(delay, _refresh);
+        setState(() {
+          _loading = false;
+          _retryIn = _failed ? delay : null;
+        });
       }
     }
   }
+
+  String _retryText(Duration delay) =>
+      'Nouvelle tentative automatique dans ${delay.inSeconds} s';
 
   String _formatValue(SensorReading sensor) {
     final value = sensor.value;
@@ -116,6 +146,7 @@ class _SensorListPageState extends State<SensorListPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('Impossible de lire les capteurs'),
+            if (_retryIn case final delay?) Text(_retryText(delay)),
             TextButton(onPressed: _refresh, child: const Text('Réessayer')),
           ],
         ),
@@ -128,10 +159,16 @@ class _SensorListPageState extends State<SensorListPage> {
         if (_loading) const LinearProgressIndicator(),
         Padding(
           padding: const EdgeInsets.all(8),
-          child: Text(
-            _failed
-                ? 'Données anciennes, dernière mise à jour à $time'
-                : 'Mis à jour à $time',
+          child: Column(
+            children: [
+              Text(
+                _failed
+                    ? 'Données anciennes, dernière mise à jour à $time'
+                    : 'Mis à jour à $time',
+              ),
+              if (_failed && !_loading)
+                if (_retryIn case final delay?) Text(_retryText(delay)),
+            ],
           ),
         ),
         Expanded(

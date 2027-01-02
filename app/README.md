@@ -44,3 +44,9 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Rafraîchissement et nouvelles tentatives
+
+L'écran Capteurs relit la carte toutes les **5 s**. Une seule lecture est programmée à la fois : la suivante part une fois la précédente terminée.
+
+Quand les échecs se suivent, l'attente s'allonge jusqu'à **30 s** (`lib/sensors/retry_backoff.dart`) : 5, 10, 20, 30, 30 s… L'écran affiche le délai de la prochaine tentative. Une carte absente ne reçoit donc plus qu'une requête toutes les 30 s, et son retour est détecté au plus 30 s plus tard. « Rafraîchir » ou « Réessayer » lit tout de suite, sans attendre. Après un succès, le rythme revient à 5 s.
