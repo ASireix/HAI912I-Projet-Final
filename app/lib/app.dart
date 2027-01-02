@@ -23,10 +23,15 @@ class TtgoApp extends StatelessWidget {
     required this.addressStore,
     required this.repositoryFor,
     this.defaultAddress,
+    this.clock = DateTime.now,
   });
 
   final CardAddressStore addressStore;
   final SensorRepositoryFactory repositoryFor;
+
+  /// Horloge de l'application, remplacée dans les tests pour dater les
+  /// mesures de façon déterministe.
+  final DateTime Function() clock;
 
   /// Adresse utilisée quand aucune n'est enregistrée, par exemple fournie
   /// au lancement par `--dart-define=TTGO_URL=http://localhost:8080`.
@@ -54,6 +59,7 @@ class TtgoApp extends StatelessWidget {
         addressStore: addressStore,
         repositoryFor: repositoryFor,
         defaultAddress: defaultAddress,
+        clock: clock,
       ),
     );
   }
@@ -64,11 +70,13 @@ class _AppRoot extends StatefulWidget {
     required this.addressStore,
     required this.repositoryFor,
     required this.defaultAddress,
+    required this.clock,
   });
 
   final CardAddressStore addressStore;
   final SensorRepositoryFactory repositoryFor;
   final Uri? defaultAddress;
+  final DateTime Function() clock;
 
   @override
   State<_AppRoot> createState() => _AppRootState();
@@ -135,6 +143,7 @@ class _AppRootState extends State<_AppRoot> {
         // Nouvelle adresse : nouvel écran, sans mesures de l'ancienne carte.
         key: ValueKey(address),
         repository: repository,
+        now: widget.clock,
         actions: [
           IconButton(
             tooltip: 'Adresse de la carte ($address)',

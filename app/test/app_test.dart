@@ -178,4 +178,17 @@ void main() {
     }
     expect(find.text('Mesure indisponible'), findsOneWidget);
   });
+
+  testWidgets('l’horloge injectée date les mesures affichées', (tester) async {
+    await tester.pumpWidget(
+      TtgoApp(
+        addressStore: MemoryCardAddressStore(Uri.parse('http://ttgo.test')),
+        repositoryFor: FakeSensorRepository.new,
+        clock: () => DateTime(2027, 1, 2, 12, 34, 56),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mis à jour à 12:34:56'), findsOneWidget);
+  });
 }
