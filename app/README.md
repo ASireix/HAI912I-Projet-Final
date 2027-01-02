@@ -2,6 +2,22 @@
 
 Application Flutter qui lit les capteurs de la TTGO et pilote sa LED.
 
+## Lancer
+
+```bash
+cd app
+flutter pub get
+flutter run -d chrome
+```
+
+Au premier lancement, l'application demande l'adresse de la carte. Pour la pré-remplir, par exemple avec le simulateur (`simulator/README.md`) :
+
+```bash
+flutter run -d chrome --dart-define=TTGO_URL=http://localhost:8080
+```
+
+Une adresse déjà enregistrée dans l'application passe avant `TTGO_URL`. L'adresse se change ensuite avec le bouton « Adresse de la carte », dans la barre de l'écran Capteurs.
+
 ## Adresse de la carte
 
 L'adresse se règle dans l'application, **sans recompiler**, depuis l'écran « Adresse de la carte » (`lib/config/card_address_page.dart`).

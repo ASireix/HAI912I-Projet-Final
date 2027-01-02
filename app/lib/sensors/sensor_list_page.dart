@@ -12,6 +12,7 @@ class SensorListPage extends StatefulWidget {
     required this.repository,
     this.refreshPeriod = const Duration(seconds: 5),
     this.now = DateTime.now,
+    this.actions = const [],
   });
 
   final SensorRepository repository;
@@ -19,6 +20,9 @@ class SensorListPage extends StatefulWidget {
   /// La carte mesure toutes les 2 s : 5 s limite la charge sur l'ESP32.
   final Duration refreshPeriod;
   final DateTime Function() now;
+
+  /// Boutons ajoutés à droite de « Rafraîchir » dans la barre de titre.
+  final List<Widget> actions;
 
   @override
   State<SensorListPage> createState() => _SensorListPageState();
@@ -94,6 +98,7 @@ class _SensorListPageState extends State<SensorListPage> {
             icon: const Icon(Icons.refresh),
             onPressed: _loading ? null : _refresh,
           ),
+          ...widget.actions,
         ],
       ),
       body: _buildBody(),
