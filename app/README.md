@@ -28,3 +28,9 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Dernière copie des mesures
+
+Pour démarrer hors ligne, la dernière liste de mesures reçue est conservée **séparément pour chaque carte** (`lib/offline/snapshot_store.dart`), dans `shared_preferences` sous la clé `snapshot:<adresse>`. Changer d'adresse ne montre donc jamais les mesures d'une autre carte.
+
+La copie contient les capteurs au format de `GET /api/sensors` et la **date de réception** (`saved_at`, en UTC), puisque la carte ne donne que le temps écoulé depuis son démarrage. Une copie illisible, incomplète ou d'un autre format (`version`) est traitée comme absente.
